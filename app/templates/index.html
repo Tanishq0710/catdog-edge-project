@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Cat vs Dog</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .card {
+            backdrop-filter: blur(15px);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            margin: 10px 0;
+        }
+
+        button {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        img {
+            max-width: 100%;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .bar-container {
+            width: 100%;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 15px;
+            width: 0%;
+            background: linear-gradient(to right, #00ffcc, #00ccff);
+            transition: width 0.6s ease;
+        }
+
+        .loader {
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🐶 AI Classifier 🐱</h1>
+
+    <input type="file" id="fileInput" accept="image/*">
+
+    <img id="preview"/>
+
+    <br>
+
+    <button onclick="uploadImage()">Predict</button>
+
+    <div class="loader" id="loader">⏳ Processing...</div>
+
+    <div id="result"></div>
+
+    <div class="bar-container">
+        <div class="bar" id="bar"></div>
+    </div>
+</div>
+
+<script>
+function uploadImage() {
+    const file = document.getElementById("fileInput").files[0];
+
+    if (!file) {
+        alert("Select image first!");
+        return;
+    }
+
+    // preview
+    document.getElementById("preview").src = URL.createObjectURL(file);
+
+    let formData = new FormData();
+    formData.append("file", file);
+
+    document.getElementById("loader").style.display = "block";
+    document.getElementById("result").innerText = "";
+    document.getElementById("bar").style.width = "0%";
+
+    fetch("/predict", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("loader").style.display = "none";
+
+        // Handle error
+        if (data.error) {
+            document.getElementById("result").innerText = data.error;
+            return;
+        }
+
+        // Show result
+        document.getElementById("result").innerText =
+            data.label + " (" + data.confidence + "%)";
+
+        // Animate bar
+        document.getElementById("bar").style.width =
+            data.confidence + "%";
+    })
+    .catch(err => {
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("result").innerText = "Error connecting to server ❌";
+    });
+}
+</script>
+
+</body>
+</html>

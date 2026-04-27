@@ -1,0 +1,8 @@
+tf311/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+venv/
+model/model.h5
